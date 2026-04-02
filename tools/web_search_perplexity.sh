@@ -11,21 +11,17 @@ set -e
 # @env LLM_OUTPUT=/dev/stdout The output path
 
 main() {
+    local payload
+    payload="$(jq -n \
+        --arg q "$argc_query" \
+        --arg model "$PERPLEXITY_WEB_SEARCH_MODEL" \
+        --arg key "$PERPLEXITY_API_KEY" \
+        '{model: $model, messages: [{role: "user", content: $q}], api_key: $key}')"
     curl -fsS -X POST https://api.perplexity.ai/chat/completions \
      -H "authorization: Bearer $PERPLEXITY_API_KEY" \
      -H "accept: application/json" \
      -H "content-type: application/json" \
-     --data '
-{
-  "model": "'"$PERPLEXITY_WEB_SEARCH_MODEL"'",
-  "messages": [
-    {
-      "role": "user",
-      "content": "'"$argc_query"'"
-    }
-  ]
-}
-'  | \
+     -d "$payload" | \
         jq -r '.choices[0].message.content' \
         >> "$LLM_OUTPUT"
 }

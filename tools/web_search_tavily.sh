@@ -10,14 +10,14 @@ set -e
 # @env LLM_OUTPUT=/dev/stdout The output path The output path
 
 main() {
+    local payload
+    payload="$(jq -n \
+        --arg q "$argc_query" \
+        --arg key "$TAVILY_API_KEY" \
+        '{api_key: $key, query: $q, include_answer: true}')"
     curl -fsSL -X POST https://api.tavily.com/search \
         -H "content-type: application/json" \
-        -d '
-{
-    "api_key": "'"$TAVILY_API_KEY"'",
-    "query": "'"$argc_query"'",
-    "include_answer": true
-}' | \
+        -d "$payload" | \
     jq -r '.answer' >> "$LLM_OUTPUT"
 }
 
